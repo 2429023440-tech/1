@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年度留子图鉴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #eaeaea; min-height: 100vh; display: flex; justify-content: center;
+    padding: 24px 16px;
+  }
+  .app { width: 100%; max-width: 640px; }
+  .card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 28px 22px; backdrop-filter: blur(8px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  }
+  h1 { font-size: 24px; text-align: center; margin-bottom: 8px; letter-spacing: 1px; }
+  .sub { text-align: center; color: #9aa7bd; font-size: 13px; margin-bottom: 22px; line-height: 1.7; }
+  .intro { font-size: 14px; line-height: 1.9; color: #c9d3e3; margin-bottom: 22px; }
+  input[type=text] {
+    width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.25); color: #fff; font-size: 16px; outline: none; margin-bottom: 14px;
+  }
+  input[type=text]:focus { border-color: #6c8cff; }
+  .btn {
+    display: block; width: 100%; padding: 14px; border-radius: 12px; border: none;
+    background: linear-gradient(90deg, #6c8cff, #8f6cff); color: #fff; font-size: 16px;
+    font-weight: 600; cursor: pointer; transition: transform .1s, opacity .2s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .err { color: #ff7b7b; font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+  .progress { font-size: 12px; color: #9aa7bd; text-align: center; margin-bottom: 14px; }
+  .q { font-size: 17px; font-weight: 600; line-height: 1.6; margin-bottom: 18px; }
+  .opt {
+    display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05);
+    color: #eaeaea; font-size: 15px; line-height: 1.5; cursor: pointer; transition: all .15s;
+  }
+  .opt:hover { background: rgba(108,140,255,0.18); border-color: #6c8cff; }
+  .result-title { font-size: 22px; text-align: center; margin-bottom: 10px; color: #fff; }
+  .result-desc { font-size: 14px; line-height: 1.9; color: #c9d3e3; margin-bottom: 20px; }
+  .keyword { text-align: center; font-size: 15px; color: #8f6cff; margin-bottom: 20px; }
+  .bars { margin: 18px 0; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .bar-label { width: 64px; color: #9aa7bd; }
+  .bar-track { flex: 1; height: 10px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg,#6c8cff,#8f6cff); transition: width .8s; }
+  .bar-val { width: 36px; text-align: right; color: #c9d3e3; }
+  .share { background: rgba(0,0,0,0.25); border-radius: 12px; padding: 14px; font-size: 13px; color: #c9d3e3; line-height: 1.7; margin-top: 16px; }
+  .share span { color: #8f6cff; }
+  .hidden { display: none; }
+  .foot { text-align: center; font-size: 12px; color: #667; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 口令页 -->
+  <div id="gate" class="card">
+    <h1>2026年度留子图鉴</h1>
+    <div class="sub">过去一年的留子生涯总结 · 输入口令开启</div>
+    <div class="intro">
+      2026年又要过去了。<br>
+      这一年，你在异国的厨房里翻过车，在图书馆熬过夜，在视频通话里说过"我挺好的"。<br>
+      现在，来做个小测试，看看这一年的你，到底是哪一种留子。
+    </div>
+    <input type="text" id="codeInput" placeholder="请输入口令" autocomplete="off">
+    <button class="btn" id="enterBtn">进入测试</button>
+    <div class="err" id="errMsg"></div>
+    <div class="foot">口令找发给你的人要 :-)</div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="quiz" class="card hidden">
+    <div class="progress" id="progress"></div>
+    <div class="q" id="question"></div>
+    <div id="options"></div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="result" class="card hidden">
+    <div class="result-title" id="rTitle"></div>
+    <div class="keyword" id="rKeyword"></div>
+    <div class="result-desc" id="rDesc"></div>
+    <div class="bars" id="rBars"></div>
+    <div class="share" id="rShare"></div>
+    <button class="btn" style="margin-top:18px" onclick="location.reload()">再测一次</button>
+    <div class="foot">2027，继续。</div>
+  </div>
+
+</div>
+
+<script>
+// ====== 口令在这里改 ======
+// 不再需要固定口令
+
+// ====== 维度 ======
+// s=生存力, a=学业力, c=社交力, b=归属感
+// 特色分: work=打工, adapt=适应, solo=独处, heal=自愈
+const QUESTIONS = [
+  { q: "发生活费的第一天，你的第一件事是？", opts: [
+    { t: "先算房租水电还剩多少，做个表", s:2 },
+    { t: "冲去超市囤一周菜，顺便抢打折", s:3 },
+    { t: "约朋友吃顿好的庆祝“有钱了”", c:3 },
+    { t: "先还上个月的花呗，然后躺平", s:1, b:1 }
+  ]},
+  { q: "这一年你的做饭水平最接近？", opts: [
+    { t: "泡面加蛋就算开火，厨房是装饰", s:1 },
+    { t: "会三五个拿手菜，能养活自己", s:3 },
+    { t: "朋友圈晒饭是日常，室友都来蹭", s:4, c:2 },
+    { t: "基本外卖食堂，偶尔心血来潮做一顿", s:2 }
+  ]},
+  { q: "饿的时候打开冰箱，发现没有想吃的食材，你会？", opts: [
+    { t: "翻翻冷冻层，凑合拼一顿，能吃就行", s:3 },
+    { t: "立刻下楼去超市补货，顺便规划下周菜单", s:4 },
+    { t: "直接点外卖，冰箱关上了事", s:1 },
+    { t: "问问室友/朋友“你吃了吗”，蹭一顿或一起点", c:3 }
+  ]},
+  { q: "做饭翻车了（糊了/咸了/炸厨房），你的反应是？", opts: [
+    { t: "拍照发朋友圈自嘲，下次还做", c:2, s:2 },
+    { t: "默默倒掉，点外卖，当无事发生", s:1 },
+    { t: "查教程复盘，非要把它做对", s:4 },
+    { t: "喊室友来救场，一起收拾", c:3 }
+  ]},
+  { q: "你一周点外卖/外食的频率是？", opts: [
+    { t: "几乎天天，做饭是稀有事件", s:1 },
+    { t: "一半一半，看心情", s:2 },
+    { t: "很少，基本自己做", s:4 },
+    { t: "看钱包，月底自动切换成做饭模式", s:3 }
+  ]},
+  { q: "一个人吃饭的时候，你一般？", opts: [
+    { t: "边吃边刷剧/看视频，下饭必备", s:2 },
+    { t: "认真吃完，不干别的", s:2, a:1 },
+    { t: "给家里打个视频，边吃边聊", b:3 },
+    { t: "约人一起吃，一个人吃没意思", c:3 }
+  ]},
+  { q: "期末周的你最像？", opts: [
+    { t: "图书馆常驻，咖啡当水喝", a:4 },
+    { t: "平时不烧香，通宵三天抱佛脚", a:2 },
+    { t: "组队抱团，互相押题互相骂", a:2, c:2 },
+    { t: "佛系复习，能过就行，心态稳", a:1, s:2 }
+  ]},
+  { q: "写论文/赶due到凌晨，你靠什么撑？", opts: [
+    { t: "咖啡/能量饮料，硬扛", a:3 },
+    { t: "给自己定小目标，写完这段就睡", a:3, s:1 },
+    { t: "在群里和朋友互相打卡监督", a:2, c:2 },
+    { t: "撑不住就先睡，定闹钟早起补", s:2, a:1 }
+  ]},
+  { q: "一个人在家待一整天，你会？", opts: [
+    { t: "很享受，安静做事，不觉得孤独", s:3, solo:2 },
+    { t: "会有点空，忍不住给朋友发消息", c:2 },
+    { t: "给家里打电话，听听声音", b:3 },
+    { t: "找点事做，打扫/做饭/出门走走", s:2 }
+  ]},
+  { q: "这一年你熬夜最多的原因是？", opts: [
+    { t: "赶due/复习", a:3 },
+    { t: "刷手机/追剧，报复性熬夜", s:1 },
+    { t: "和朋友聊天/聚会到很晚", c:2 },
+    { t: "和国内家人视频，时差对不上", b:3 }
+  ]},
+  { q: "这一年你交到的朋友主要是？", opts: [
+    { t: "同专业战友，一起熬过无数due", a:2, c:3 },
+    { t: "室友/邻居，抬头不见低头见", c:3 },
+    { t: "社团/活动认识的，一起玩一起旅游", c:4 },
+    { t: "还是国内老朋友，这边点头之交", b:3 }
+  ]},
+  { q: "这一年你出去旅游了几次？", opts: [
+    { t: "0次，穷且没时间，宅是本色", s:2 },
+    { t: "1-2次，周边走走，短途放松", c:2, s:1 },
+    { t: "3次以上，说走就走，相册塞满", c:4 },
+    { t: "主要靠回家那次当旅游", b:3 }
+  ]},
+  { q: "朋友约你周末出去玩，但你很累，你会？", opts: [
+    { t: "硬着头皮去，去了就开心", c:3 },
+    { t: "婉拒，在家充电，改天再约", s:3 },
+    { t: "看是谁约，重要的人就去", c:2 },
+    { t: "提议改成“来我家吃饭”的低消耗局", c:2, s:2 }
+  ]},
+  { q: "你的社交状态更接近？", opts: [
+    { t: "社恐本恐，能不出门就不出门", s:2, a:1 },
+    { t: "有几个固定搭子，够用", c:3 },
+    { t: "各种局都去，认识一堆人", c:4 },
+    { t: "看心情，时而热闹时而消失", c:2, s:1 }
+  ]},
+  { q: "在异国过生日，你一般？", opts: [
+    { t: "自己买个小蛋糕，安静过", s:2, b:1 },
+    { t: "叫上一群朋友聚餐庆祝", c:4 },
+    { t: "和家里视频，收红包", b:3 },
+    { t: "忙起来忘了，过了几天才想起来", a:2, s:1 }
+  ]},
+  { q: "过年的时候你？", opts: [
+    { t: "咬牙买票回家，哪怕转机三次", b:4 },
+    { t: "没回去，和家里视频吃“云年夜饭”", b:3 },
+    { t: "没回去，和这边朋友包饺子聚餐", c:3, b:1 },
+    { t: "没回去，那天还在赶due/上班", a:2, s:2 }
+  ]},
+  { q: "中秋/端午这种节日你一般？", opts: [
+    { t: "一定买月饼/粽子，仪式感拉满", b:3 },
+    { t: "想起来就吃一个，想不起来就算", s:2 },
+    { t: "和朋友一起过，把节日过成聚会", c:3 },
+    { t: "靠家里寄的/视频里看，自己不过", b:2 }
+  ]},
+  { q: "家里寄来的包裹到了，你会？", opts: [
+    { t: "第一时间拆，拍照发家里说收到了", b:4 },
+    { t: "拆了收好，慢慢吃慢慢用", b:2, s:1 },
+    { t: "分给朋友一起吃，热闹", c:3, b:1 },
+    { t: "堆着，忙完才想起来拆", a:2, s:1 }
+  ]},
+  { q: "和爸妈视频的频率是？", opts: [
+    { t: "几乎每天/隔天，什么都聊", b:4 },
+    { t: "一周一次，报个平安", b:3 },
+    { t: "有事才打，平时各忙各的", s:2 },
+    { t: "家里主动打来才接，自己不太主动", b:1, s:1 }
+  ]},
+  { q: "这一年你有没有“把这里过成家”的瞬间？", opts: [
+    { t: "有，布置了房间/养了植物/有了常去的店", s:3, b:2 },
+    { t: "有，和固定的一群人形成了小圈子", c:3, b:1 },
+    { t: "说不上来，还在适应", s:1, adapt:1 },
+    { t: "没有，心里还是只认家里那个家", b:3 }
+  ]},
+  { q: "脆弱的时候（想家/崩溃/压力大），你会？", opts: [
+    { t: "给爸妈/国内好友打电话，哭一场", b:4 },
+    { t: "自己扛，睡一觉，第二天照常", s:3, heal:2 },
+    { t: "找这边朋友出来吃饭吐槽", c:3 },
+    { t: "运动/逛街/做饭转移注意力", s:2, c:1 }
+  ]},
+  { q: "生病了一个人在家，你的第一反应是？", opts: [
+    { t: "先查症状，自己买药扛", s:3, heal:1 },
+    { t: "给家里打电话，听两句“多喝水”", b:2 },
+    { t: "喊朋友帮忙带药/送饭", c:3 },
+    { t: "直接预约医生，该看就看", s:4 }
+  ]},
+  { q: "你的钱主要花在哪？", opts: [
+    { t: "吃，尤其外卖和中餐", s:2 },
+    { t: "旅游和体验", c:3 },
+    { t: "学习/课程/设备", a:3 },
+    { t: "给家里买东西/寄东西", b:3 },
+    { t: "打工/兼职，边上课边搬砖", s:1, work:2 }
+  ]},
+  { q: "用一句话总结这一年，你会说？", opts: [
+    { t: "“活着就好，明年继续。”", s:3 },
+    { t: "“学是学了，头发没了。”", a:3 },
+    { t: "“认识了一群很好的人。”", c:3 },
+    { t: "“想家，但也在慢慢把这里过成家。”", b:4 }
+  ]}
+];
+
+// 特色型判定阈值
+const SPECIAL = {
+  work: { type:"打工战士·边上课边搬砖型", desc:"你的2026在课堂和排班表之间来回切。你比同龄人更早懂得钱的分量，也更懂得时间有多贵。", kw:"边上课边搬砖" },
+  adapt: { type:"破冰新人·还在适应型留子", desc:"你还在和语言、习惯、文化差异磨合。会尴尬，会卡壳，但你每次都在往前挪一点。", kw:"还在适应" },
+  solo: { type:"独处大师·一个人也稳型", desc:"你享受一个人吃饭、一个人逛街、一个人待着。不是没有朋友，是你和自己相处得很好。", kw:"一个人也稳" },
+  heal: { type:"自愈系留子·崩完继续型", desc:"你崩溃过，但你也自己把自己哄好了。你的2026关键词是“第二天照常”。", kw:"第二天照常" }
+};
+
+// 组合型
+const COMBO = {
+  s: { type:"厨房战神·自给自足型留子", desc:"2026年，你把日子过成了自己的，做饭修东西样样行，脆弱了自己扛。你不是不孤独，你是把孤独过成了本事。", kw:"自给自足" },
+  a: { type:"图书馆幽灵·due战士型留子", desc:"你的2026被deadline切成了碎片，咖啡是你的血液。你也许错过了很多局，但你没错过自己的目标。", kw:"咖啡续命" },
+  c: { type:"局王·人形WiFi型留子", desc:"你的通讯录比课程表还长，周末永远有安排。你把异国过成了主场，朋友是你最好的行李。", kw:"人形WiFi" },
+  b: { type:"云团圆·想家型留子", desc:"你的心有一半留在了家里，视频通话是你的充电桩。你回去过，也留下来过，你在两头之间学着平衡。", kw:"云团圆" },
+  "s,a": { type:"低调狠人·闷声过日子型", desc:"不声不响，饭做了，due交了，日子过了。你不太发朋友圈，但你的生活很扎实。", kw:"闷声过日子" },
+  "c,b": { type:"团圆使者·把朋友当家人型", desc:"回不了家的时候，你把身边人过成了家人。你让节日有了温度，让异乡有了烟火气。", kw:"把朋友当家人" },
+  "a,c": { type:"组队卷王·一起熬过型", desc:"你一个人卷不动，但一群人能卷出花。你的due是和朋友一起熬完的，你的成绩里有他们的咖啡。", kw:"组队卷" },
+  "s,c": { type:"生活家·会过也会玩型", desc:"你既能把自己喂饱，也能把日子过热闹。你是那种“到哪都能活得好”的留子。", kw:"会过也会玩" },
+  "s,b": { type:"烟火守家·把异乡过成家型", desc:"你认真做饭、认真布置房间、认真过节——你在用最日常的方式，把远方过成家。", kw:"把异乡过成家" },
+  "a,b": { type:"想家卷王·一边emo一边交due型", desc:"你会在视频里说“我挺好的”，然后挂掉电话继续写论文。你的动力里有一半是“不能让家里担心”。", kw:"一边emo一边due" },
+  "s,a,c": { type:"全能独行侠·样样都沾型", desc:"饭会做，due能交，局也能赴。你不算最极端的哪一种，但你是最“能扛事”的那一类。", kw:"样样都沾" },
+  "s,a,b": { type:"沉默扎根·把日子过稳型", desc:"你不太凑热闹，但你把生活、学业和家里都照顾到了。你的安全感是自己一点点攒出来的。", kw:"把日子过稳" },
+  "s,c,b": { type:"异乡暖炉·生活气氛组型", desc:"你会做饭、会组局、会想家，也懂得把朋友和节日过成家的样子。你在哪，哪就有烟火气。", kw:"生活气氛组" },
+  "a,c,b": { type:"热心卷王·带朋友一起想家型", desc:"你一边赶due一边组局，一边想家一边拉着朋友过节。你的忙碌里总带着人情味。", kw:"热心卷王" },
+  "even": { type:"六边形留子·稳中带皮型", desc:"没有哪一项特别突出，但哪一项都没落下。你不是最极端的留子，你是最“活得完整”的那一类。", kw:"稳中带皮" },
+  "swing": { type:"摇摆留子·看心情切换型", desc:"你的状态随季节、随due、随钱包切换。今天厨房战神，明天图书馆幽灵——你只是在不同模式间自由切换。", kw:"看心情切换" }
+};
+
+let idx = 0;
+const score = { s:0, a:0, c:0, b:0, work:0, adapt:0, solo:0, heal:0 };
+
+// 口令校验
+document.getElementById('enterBtn').onclick = () => {
+  const v = document.getElementById('codeInput').value.trim();
+  if (v.length >= 10) {
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    render();
+  } else {
+    document.getElementById('errMsg').textContent = "口令不对，再想想～";
+  }
+};
+document.getElementById('codeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('enterBtn').click();
+});
+
+function render() {
+  const q = QUESTIONS[idx];
+  document.getElementById('progress').textContent = `第 ${idx+1} / ${QUESTIONS.length} 题`;
+  document.getElementById('question').textContent = q.q;
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  q.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.t;
+    b.onclick = () => {
+      for (const k in score) if (o[k]) score[k] += o[k];
+      idx++;
+      if (idx < QUESTIONS.length) render(); else showResult();
+    };
+    box.appendChild(b);
+  });
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+
+  const dims = ['s','a','c','b'];
+  const max = Math.max(...dims.map(d => score[d]));
+  const min = Math.min(...dims.map(d => score[d]));
+  const top = dims.filter(d => score[d] === max);
+
+  let res;
+  // 特色型优先（特征分 >= 3 且该分不低于主导分太多）
+  const sp = Object.keys(SPECIAL).find(k => score[k] >= 3);
+  if (sp) {
+    res = SPECIAL[sp];
+  } else if (max - min <= 2) {
+    res = COMBO["even"];
+  } else if (top.length === 1) {
+    res = COMBO[top[0]];
+  } else if (top.length === 2) {
+    res = COMBO[top.sort().join(",")] || COMBO["swing"];
+  } else if (top.length === 3) {
+    res = COMBO[top.sort().join(",")];
+  } else {
+    res = COMBO["even"];
+  }
+
+  document.getElementById('rTitle').textContent = "你是：" + res.type;
+  document.getElementById('rKeyword').textContent = "2026年度关键词：" + res.kw;
+  document.getElementById('rDesc').textContent = res.desc;
+
+  const names = { s:"生存力", a:"学业力", c:"社交力", b:"归属感" };
+  const maxScore = Math.max(...dims.map(d => score[d]), 1);
+  const bars = document.getElementById('rBars');
+  bars.innerHTML = '';
+  dims.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `<div class="bar-label">${names[d]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(score[d]/maxScore*100)}%"></div></div>
+      <div class="bar-val">${score[d]}</div>`;
+    bars.appendChild(row);
+  });
+
+  document.getElementById('rShare').innerHTML =
+    `分享文案：我是「<span>${res.type}</span>」，你的2026是哪一种留子？`;
+}
+</script>
+</body>
+</html>
